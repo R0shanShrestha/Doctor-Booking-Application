@@ -9,6 +9,8 @@ import RelatedDoc from "../Doctor/RelatedDoc";
 import Loading from "../../components/Loading/Loading";
 
 const AppointmentPage = () => {
+  // navigation
+  const nav = useNavigate();
   // Doctor info with param
   const { doctorId } = useParams();
   const { Doctors, backendUri, getDoctorsData, token } =
