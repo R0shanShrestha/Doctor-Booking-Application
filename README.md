@@ -15,7 +15,8 @@ MediBook is a full-featured **Doctor Booking Application** built with **React.js
 
 ### Doctor Side
 - Login as **Doctor** 
-- testCredientials of Admin page = Email: nisha.shrestha@medibook.com | Password: Doctor123! 
+- testCredientials of User page = Email: testing.medibook@medibook.com | Password:testing123
+- testCredientials of Admin page = Email: shreyarana@medibook.com | Password: doctor123 
 - Manage appointments (accept/cancel)
 - Set availability and booking slots
 - View patient details
@@ -31,9 +32,6 @@ MediBook is a full-featured **Doctor Booking Application** built with **React.js
 
 ## Screenshots 🖼️
 
-dummy screenshots only here
-<img width="1637" height="860" alt="Screenshot 2025-08-20 154907" src="https://github.com/user-attachments/assets/bc683367-e0c9-431a-9d7f-138010e88b06" />
-<img width="1620" height="889" alt="Screenshot 2025-08-20 154920" src="https://github.com/user-attachments/assets/a9fdecde-5874-45bf-945b-a799d9d1b949" />
 
 
 
