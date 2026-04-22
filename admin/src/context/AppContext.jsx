@@ -25,13 +25,20 @@ const AppContext = ({ children }) => {
     "Nov",
     "Dec",
   ];
-  const slotDateFormat = (slotDate) => {
-    const dateArr = slotDate.split("_");
-    // console.log(datea)
-    return dateArr[0] + " " + months[Number(dateArr[1]) - 1] + " " + dateArr[2];
+  const slotDateFormat = (date) => {
+    try {
+      if (!date) return "N/A";
+      const parts = String(date).split("-");
+      if (parts.length !== 3) return date;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    } catch (err) {
+      return "N/A";
+    }
   };
   return (
-    <AppContextProvider.Provider value={{ tab, settab, state, setstate ,slotDateFormat}}>
+    <AppContextProvider.Provider
+      value={{ tab, settab, state, setstate, slotDateFormat }}
+    >
       {children}
     </AppContextProvider.Provider>
   );

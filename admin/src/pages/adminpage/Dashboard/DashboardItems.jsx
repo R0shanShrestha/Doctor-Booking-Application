@@ -24,6 +24,7 @@ const DashboardItems = () => {
       nav("/login");
     }
   }, [adminToken]);
+
   useEffect(() => {
     if (adminToken) {
       settab("dashboard");
@@ -32,89 +33,94 @@ const DashboardItems = () => {
   }, [adminToken]);
 
   return adminToken ? (
-    <div className="flex flex-col gap-10 h-full w-full overflow-hidden">
-      {/* Top Cards */}
-      <div className="flex flex-wrap  gap-6 justify-start ">
-        {/* Doctors Card */}
-        <div className="flex items-center gap-4 bg-white p-5 rounded-xl shadow-md md:min-w-[180px] transform transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
-          <div className="text-3xl text-emerald-700">
-            <FaUserDoctor />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm text-gray-500">Doctors</span>
-            <span className="font-bold text-2xl text-emerald-800">
-              {isLoading ? (
-                <Loading type={1} />
-              ) : (
-                DashboardDetails.totalDoctors || 0
-              )}
-            </span>
-          </div>
-        </div>
+    <div className="min-h-screen w-full bg-[#050814] text-white p-6 relative overflow-hidden">
 
-        {/* Appointments Card */}
-        <div className="flex items-center gap-4 bg-white p-5 rounded-xl shadow-md md:min-w-[180px] transform transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
-          <div className="text-3xl text-emerald-700">
-            <BookUserIcon />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm text-gray-500">Appointments</span>
-            <span className="font-bold text-2xl text-emerald-800">
-              {isLoading ? (
-                <Loading type={1} />
-              ) : (
-                DashboardDetails.totalAppointment || 0
-              )}
-            </span>
-          </div>
-        </div>
+      {/* Background Glow */}
+      <div className="absolute w-[500px] h-[500px] bg-emerald-500/10 blur-[140px] top-[-200px] left-[-200px]" />
+      <div className="absolute w-[400px] h-[400px] bg-blue-500/10 blur-[140px] bottom-[-200px] right-[-200px]" />
 
-        {/* Patients Card */}
-        <div className="flex items-center gap-4 bg-white p-5 rounded-xl shadow-md md:min-w-[180px] transform transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
-          <div className="text-3xl text-emerald-700">
-            <FaUserInjured />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm text-gray-500">Patients</span>
-            <span className="font-bold text-2xl text-emerald-800">
-              {isLoading ? (
-                <Loading type={1} />
-              ) : (
-                DashboardDetails.totalUsers || 0
-              )}
-            </span>
-          </div>
-        </div>
-      </div>
+      <div className="relative z-10 space-y-8">
 
-      {/* Latest Appointments */}
-      <div className="bg-white rounded-xl shadow-md p-5 flex flex-col h-full overflow-hidden transform transition-all duration-300 hover:shadow-xl">
-        <div className="flex items-center gap-3 pb-3 text-emerald-800 font-medium text-lg">
-          <BookText size={28} />
-          <span>Latest Appointments</span>
-        </div>
+        {/* TOP CARDS */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
-        <div className="mt-4 flex flex-col gap-3 overflow-y-auto h-[400px] md:h-[500px] pr-2">
-          {isLoading ? (
-            <Loading />
-          ) : DashboardDetails?.latestAppointments?.length > 0 ? (
-            DashboardDetails.latestAppointments.map((details, idx) => (
-              <AppointmentCard
-                key={idx}
-                data={details}
-                slotDateFormat={slotDateFormat}
-              />
-            ))
-          ) : (
-            <div className="text-gray-400 text-center py-10">
-              No recent appointments
+          {/* Doctors */}
+          <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl hover:scale-[1.02] transition">
+            <div className="flex justify-between items-center">
+              <FaUserDoctor className="text-3xl text-emerald-400" />
+              <span className="text-xs text-slate-400">Total</span>
             </div>
-          )}
+            <p className="text-slate-400 mt-4 text-sm">Doctors</p>
+            <h2 className="text-3xl font-bold mt-1">
+              {isLoading ? <Loading type={1} /> : DashboardDetails.totalDoctors || 0}
+            </h2>
+          </div>
+
+          {/* Appointments */}
+          <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl hover:scale-[1.02] transition">
+            <div className="flex justify-between items-center">
+              <BookUserIcon className="text-3xl text-blue-400" />
+              <span className="text-xs text-slate-400">Total</span>
+            </div>
+            <p className="text-slate-400 mt-4 text-sm">Appointments</p>
+            <h2 className="text-3xl font-bold mt-1">
+              {isLoading ? <Loading type={1} /> : DashboardDetails.totalAppointment || 0}
+            </h2>
+          </div>
+
+          {/* Patients */}
+          <div className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl hover:scale-[1.02] transition">
+            <div className="flex justify-between items-center">
+              <FaUserInjured className="text-3xl text-pink-400" />
+              <span className="text-xs text-slate-400">Total</span>
+            </div>
+            <p className="text-slate-400 mt-4 text-sm">Patients</p>
+            <h2 className="text-3xl font-bold mt-1">
+              {isLoading ? <Loading type={1} /> : DashboardDetails.totalUsers || 0}
+            </h2>
+          </div>
+
         </div>
+
+        {/* LATEST APPOINTMENTS */}
+        <div className="rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl p-6 shadow-lg">
+
+          <div className="flex items-center gap-3 mb-6">
+            <BookText size={26} className="text-emerald-400" />
+            <h2 className="text-lg font-semibold">Latest Appointments</h2>
+          </div>
+
+          <div className="space-y-3 max-h-[520px] overflow-y-auto pr-2">
+
+            {isLoading ? (
+              <Loading />
+            ) : DashboardDetails?.latestAppointments?.length > 0 ? (
+              DashboardDetails.latestAppointments.map((details, idx) => (
+                <div
+                  key={idx}
+                  className="bg-black/20 border border-white/10 rounded-xl p-4 hover:bg-white/10 transition"
+                >
+                  <AppointmentCard
+                    data={details}
+                    slotDateFormat={slotDateFormat}
+                  />
+                </div>
+              ))
+            ) : (
+              <div className="text-center text-slate-400 py-10">
+                No recent appointments
+              </div>
+            )}
+
+          </div>
+        </div>
+
       </div>
     </div>
   ) : (
-    <div className="w-full text-center items-center ">Login Required</div>
+    <div className="w-full h-screen flex items-center justify-center text-slate-400">
+      Login Required
+    </div>
   );
 };
 

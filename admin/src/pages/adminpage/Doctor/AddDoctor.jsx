@@ -1,9 +1,8 @@
-import { useState, useContext, useRef } from "react";
+import { useState, useContext, useRef, useEffect } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { AdminContextProvider } from "../../../context/AdminContext";
 import { AppContextProvider } from "../../../context/AppContext";
-import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Loading from "../../../components/Loading";
 
@@ -14,240 +13,209 @@ const AddDoctor = () => {
   const nav = useNavigate();
 
   useEffect(() => {
-    if (!adminToken) {
-      nav("/login");
-    }
+    if (!adminToken) nav("/login");
   }, [adminToken]);
 
   useEffect(() => {
-    if (adminToken) {
-      settab("addDoctor");
-    }
+    if (adminToken) settab("addDoctor");
   }, [adminToken]);
 
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [specializedIn, setSpecializedIn] = useState("");
-  const [experience, setExperience] = useState("");
-  const [bio, setBio] = useState("");
-  const [education, setEducation] = useState("");
-  const [phone, setPhone] = useState("");
-  const [fee, setFee] = useState("");
-  const [addressLine1, setAddressLine1] = useState("");
-  const [addressLine2, setAddressLine2] = useState("");
-  const [image, setImage] = useState(null);
-  const [imagePre, setImagePre] = useState(null);
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    password: "",
+    specializedIn: "",
+    experience: "",
+    bio: "",
+    education: "",
+    phone: "",
+    fee: "",
+    addressLine1: "",
+    addressLine2: "",
+  });
 
+  const [image, setImage] = useState(null);
+  const [preview, setPreview] = useState(null);
   const fileRef = useRef(null);
+
+  const onChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
 
   const onPickImage = (e) => {
     const f = e.target.files?.[0];
     if (f) {
       setImage(f);
-      setImagePre(URL.createObjectURL(f));
+      setPreview(URL.createObjectURL(f));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
       const fd = new FormData();
-      fd.append("name", name);
-      fd.append("email", email);
-      fd.append("password", password);
-      fd.append("specializedIn", specializedIn);
-      fd.append("experience", experience);
-      fd.append("bio", bio);
-      fd.append("education", education);
-      fd.append("phone", phone);
-      fd.append("fee", fee);
+
+      Object.entries(form).forEach(([k, v]) => fd.append(k, v));
+
       fd.append(
         "address",
-        JSON.stringify({ line1: addressLine1, line2: addressLine2 })
+        JSON.stringify({
+          line1: form.addressLine1,
+          line2: form.addressLine2,
+        })
       );
+
       if (image) fd.append("image", image);
 
       setLoading(true);
+
       const { data } = await axios.post(
         backendUrl + "/api/admin/add-doctor",
         fd,
-        {
-          headers: { token: adminToken },
-        }
+        { headers: { token: adminToken } }
       );
 
       if (data.success) {
-        toast.success("Doctor added successfully");
-        setName("");
-        setEmail("");
-        setPassword("");
-        setSpecializedIn("");
-        setExperience("");
-        setBio("");
-        setEducation("");
-        setPhone("");
-        setFee("");
-        setAddressLine1("");
-        setAddressLine2("");
-        setImage(null);
-        setImagePre(null);
-        setLoading(false);
-        if (fileRef.current) fileRef.current.value = "";
+        toast.success("Doctor created successfully");
       } else {
-        toast.error(data.message || "Failed to add doctor");
-        setLoading(false);
+        toast.error(data.message);
       }
     } catch (err) {
+      toast.error("Network error");
+    } finally {
       setLoading(false);
-      toast.error(err?.response?.data?.message || "Something went wrong");
     }
   };
 
   return adminToken ? (
-    <div className="w-full min-h-screen flex justify-center items-center bg-gray-100 px-4">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white shadow-md rounded-xl p-6 w-full max-w-2xl flex flex-col gap-4"
-      >
-        <h2 className="text-2xl font-bold text-gray-800 mb-2 text-center">
-          Add Doctor
-        </h2>
+    <div className="min-h-screen w-full bg-[#050814] text-white p-4 md:p-6">
 
-        <div className="flex flex-col items-start gap-2">
-          <label className="text-gray-700 text-sm font-medium">
-            Upload Image
-          </label>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            onChange={onPickImage}
-            className="border border-gray-300 p-2 rounded-lg bg-gray-50"
-          />
-          <div className="flex justify-between w-full pr-20 items-center">
-            {imagePre && (
+      <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        {/* LEFT PANEL */}
+        <div className="lg:sticky lg:top-6 h-fit space-y-5">
+
+          {/* IMAGE CARD */}
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
+            <h2 className="text-sm text-slate-400 mb-3">Profile Image</h2>
+
+            <input
+              ref={fileRef}
+              type="file"
+              onChange={onPickImage}
+              className="text-sm"
+            />
+
+            {preview && (
               <img
-                src={imagePre}
-                alt="Preview"
-                className="w-24 h-24 object-cover rounded-full mt-2 border"
+                src={preview}
+                className="w-24 h-24 mx-auto mt-4 rounded-full object-cover border border-white/20"
               />
             )}
-            {isLoading && <Loading type={1} />}
           </div>
+
+          {/* LIVE PREVIEW */}
+          <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
+            <h3 className="text-sm text-slate-400 mb-3">Preview</h3>
+
+            <div className="flex items-center gap-3">
+              <img
+                src={preview || "https://via.placeholder.com/100"}
+                className="w-12 h-12 rounded-full object-cover"
+              />
+              <div>
+                <p className="text-white font-medium">
+                  {form.name || "Doctor Name"}
+                </p>
+                <p className="text-xs text-slate-400">
+                  {form.specializedIn || "Specialization"}
+                </p>
+              </div>
+            </div>
+          </div>
+
         </div>
 
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="Full Name"
-          className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
-        />
-
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Email"
-          className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
-        />
-
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
-        />
-
-        <select
-          value={specializedIn}
-          onChange={(e) => setSpecializedIn(e.target.value)}
-          className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
+        {/* RIGHT PANEL */}
+        <form
+          onSubmit={handleSubmit}
+          className="lg:col-span-2 space-y-6"
         >
-          <option value="">Select Specialization</option>
-          <option value="General Physician">General Physician</option>
-          <option value="Cardiologist">Cardiologist</option>
-          <option value="Dermatologist">Dermatologist</option>
-          <option value="Neurologist">Neurologist</option>
-          <option value="Pediatrician">Pediatrician</option>
-          <option value="Psychiatrist">Psychiatrist</option>
-          <option value="Orthopedic">Orthopedic</option>
-          <option value="Dentist">Dentist</option>
-          <option value="Gynecologist">Gynecologist</option>
-          <option value="Surgeon">Surgeon</option>
-        </select>
 
-        <input
-          type="text"
-          value={experience}
-          onChange={(e) => setExperience(e.target.value)}
-          placeholder="Experience (e.g., 5 Years)"
-          className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
-        />
+          {/* BASIC */}
+          <Section title="Basic Info">
+            <Grid>
+              <Input name="name" onChange={onChange} placeholder="Name" />
+              <Input name="email" onChange={onChange} placeholder="Email" />
+              <Input name="password" onChange={onChange} placeholder="Password" type="password" />
+              <Input name="specializedIn" onChange={onChange} placeholder="Specialization" />
+            </Grid>
+          </Section>
 
-        <textarea
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          placeholder="Short Bio"
-          className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none h-24 resize-none"
-        />
+          {/* PROFESSIONAL */}
+          <Section title="Professional">
+            <Grid>
+              <Input name="experience" onChange={onChange} placeholder="Experience" />
+              <Input name="education" onChange={onChange} placeholder="Education" />
+              <Input name="phone" onChange={onChange} placeholder="Phone" />
+              <Input name="fee" onChange={onChange} placeholder="Fee" />
+            </Grid>
+          </Section>
 
-        <input
-          type="text"
-          value={education}
-          onChange={(e) => setEducation(e.target.value)}
-          placeholder="Education (e.g., MBBS, MD)"
-          className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
-        />
+          {/* DETAILS */}
+          <Section title="Details">
+            <textarea
+              name="bio"
+              onChange={onChange}
+              placeholder="Bio"
+              className="w-full bg-white/5 border border-white/10 p-3 rounded-xl"
+            />
 
-        <input
-          type="text"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          placeholder="Phone"
-          className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
-        />
+            <Grid>
+              <Input name="addressLine1" onChange={onChange} placeholder="Address 1" />
+              <Input name="addressLine2" onChange={onChange} placeholder="Address 2" />
+            </Grid>
+          </Section>
 
-        <input
-          type="number"
-          value={fee}
-          onChange={(e) => setFee(e.target.value)}
-          placeholder="Consultation Fee"
-          className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            type="text"
-            value={addressLine1}
-            onChange={(e) => setAddressLine1(e.target.value)}
-            placeholder="Address Line 1"
-            className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
-          />
-          <input
-            type="text"
-            value={addressLine2}
-            onChange={(e) => setAddressLine2(e.target.value)}
-            placeholder="Address Line 2"
-            className="border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none"
-          />
-        </div>
-
-        {isLoading != true && (
+          {/* BUTTON */}
           <button
             type="submit"
-            className="mt-4 cursor-pointer bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition"
+            className="w-full sticky bottom-4 bg-emerald-500 hover:bg-emerald-600 py-3 rounded-xl font-semibold"
           >
-            Save Doctor
+            {isLoading ? <Loading /> : "Create Doctor"}
           </button>
-        )}
-      </form>
+
+        </form>
+      </div>
     </div>
   ) : (
-    <div className="w-full text-center items-center ">Login Required</div>
+    <div className="w-full h-screen flex items-center justify-center text-slate-400">
+      Login Required
+    </div>
   );
 };
 
 export default AddDoctor;
+
+/* UI helpers */
+const Section = ({ title, children }) => (
+  <div className="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-4">
+    <h2 className="text-sm text-slate-400">{title}</h2>
+    {children}
+  </div>
+);
+
+const Grid = ({ children }) => (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{children}</div>
+);
+
+const Input = ({ name, placeholder, type = "text", onChange }) => (
+  <input
+    name={name}
+    onChange={onChange}
+    type={type}
+    placeholder={placeholder}
+    className="w-full bg-white/5 border border-white/10 p-3 rounded-xl outline-none text-white"
+  />
+);

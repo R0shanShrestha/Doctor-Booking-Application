@@ -1,14 +1,14 @@
 import React, { useEffect, useContext, useState } from "react";
 import DoctorCard from "./DoctorCard";
-import { AdminContextProvider } from "../../../context/AdminContext";
 import DoctorDetail from "../../../components/DoctorDetail";
+import { AdminContextProvider } from "../../../context/AdminContext";
 import { DoctorContextProvider } from "../../../context/DoctorContext";
 import { AppContextProvider } from "../../../context/AppContext";
 import { useNavigate } from "react-router-dom";
 import Loading from "../../../components/Loading";
 
 const Doctors = () => {
-  const { getAllDoctors, adminToken, Doctors, isLoading } =
+  const { getAllDoctors, adminToken, Doctors: doctorList, isLoading } =
     useContext(AdminContextProvider);
 
   const [selectedDoctor, setSelectedDoctor] = useState(null);
@@ -20,50 +20,61 @@ const Doctors = () => {
   useEffect(() => {
     if (!adminToken) {
       nav("/login");
+      return;
     }
+
+    settab("doctors");
+    getAllDoctors();
   }, [adminToken]);
-  useEffect(() => {
-    if (adminToken) {
-      settab("admin");
-      getAllDoctors();
-    }
-    if (doctorToken) {
-      settab("doctors");
-    }
-  }, [adminToken, doctorToken]);
 
   return adminToken ? (
-    <div className="flex flex-col w-full min-h-screen bg-white p-2 overflow-hidden">
-      <div className="flex w-full p-5 pb-3">
-        <h1 className="text-2xl md:text-3xl font-semibold text-slate-800">
-          All Doctors
+    <div className="min-h-screen w-full bg-[#050814] text-white px-4 py-6 overflow-x-hidden">
+
+      <div className="max-w-6xl mx-auto mb-6">
+        <h1 className="text-2xl md:text-3xl font-semibold">
+          Doctors Directory
         </h1>
+        <p className="text-slate-400 text-sm">
+          Manage all registered doctors
+        </p>
       </div>
 
-      <div className="flex flex-wrap gap-5 p-2 overflow-y-auto h-[calc(100vh-100px)] md:h-[calc(100vh-120px)]">
+      <div className="max-w-6xl mx-auto">
+
         {isLoading ? (
-          <Loading />
-        ) : Doctors.length > 0 ? (
-          Doctors.map((doct, id) => (
-            <DoctorCard key={id} doctor={doct} infoDoc={setSelectedDoctor} />
-          ))
+          <div className="flex justify-center py-20">
+            <Loading />
+          </div>
+        ) : doctorList?.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {doctorList.map((doc) => (
+              <DoctorCard
+                key={doc._id}
+                doctor={doc}
+                infoDoc={setSelectedDoctor}
+              />
+            ))}
+          </div>
         ) : (
-          <p className="text-gray-500 text-center w-full mt-10">
-            No doctors found.
-          </p>
+          <div className="text-center text-slate-400 mt-20">
+            No doctors found
+          </div>
         )}
+
       </div>
 
-      {/* Doctor Details Modal */}
       {selectedDoctor && (
         <DoctorDetail
           doctor={selectedDoctor}
           onClose={() => setSelectedDoctor(null)}
         />
       )}
+
     </div>
   ) : (
-    <div className="w-full text-center items-center ">Login Required</div>
+    <div className="h-screen flex items-center justify-center text-slate-400">
+      Login Required
+    </div>
   );
 };
 

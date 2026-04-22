@@ -1,6 +1,4 @@
-import React from "react";
-import { useContext } from "react";
-import { useState } from "react";
+import React, { useContext, useState } from "react";
 import { DoctorContextProvider } from "../../../context/DoctorContext";
 import { AppContextProvider } from "../../../context/AppContext";
 import {
@@ -12,88 +10,121 @@ import {
   CreditCard,
 } from "lucide-react";
 import Loading from "../../../components/Loading";
+
 const AppointmentCard = ({ appointment }) => {
   const { slotDateFormat } = useContext(AppContextProvider);
   const { cancelAppointment, completeAppointment } = useContext(
     DoctorContextProvider
   );
+
   const [internalLoading, setLoading] = useState(false);
 
   return (
-    <div
-      className="bg-white shadow-md rounded-xl p-4 flex flex-col  md:flex-row md:items-center md:justify-between gap-4 
-                         hover:shadow-xl  transition-all duration-300"
-    >
-      <div className="flex items-center gap-3 md:gap-4 flex-1">
+    <div className="w-full rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-4 sm:p-5 flex flex-col gap-4 hover:bg-white/10 transition">
+
+      {/* TOP */}
+      <div className="flex items-center gap-3">
+
         <img
           src={appointment?.userId?.image}
-          alt={appointment?.userId?.name}
-          className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover "
+          alt="patient"
+          className="w-12 h-12 rounded-full object-cover border border-white/10 shrink-0"
         />
-        <div className="min-w-0">
-          <h2 className="font-semibold text-slate-800 text-sm sm:text-lg truncate">
-            {appointment?.userId?.name}
-          </h2>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm text-slate-600 mt-1 sm:mt-2">
-            <span className="flex items-center gap-1">
-              <Calendar size={14} /> {slotDateFormat(appointment?.slotDate)}
-            </span>
-            <span className="flex items-center gap-1">
-              <Clock size={14} /> {appointment?.slotTime}
-            </span>
-            <span className="flex items-center gap-1">
-              <Wallet size={14} /> Rs. {appointment?.docId?.fee || 0}
-            </span>
-            {/* <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-medium ${
-                        appointment?.payment
-                          ? "bg-green-100 text-green-600"
-                          : "bg-red-100 text-red-600"
-                      }`}
-                    >
-                      {appointment?.payment ? "Paid" : "Unpaid"}
-                    </span> */}
+
+        <div className="flex-1 min-w-0">
+
+          <div className="flex items-center justify-between gap-2">
+
+            <h2 className="text-white font-medium text-sm sm:text-base truncate">
+              {appointment?.userId?.name}
+            </h2>
+
             <span
-              className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-medium ${
-                appointment?.payment
-                  ? "bg-blue-100 text-green-600"
-                  : "bg-yellow-100 text-yellow-700"
+              className={`text-[11px] px-2 py-1 rounded-md border whitespace-nowrap ${
+                appointment?.iscompleted
+                  ? "text-emerald-400 border-emerald-500/30 bg-emerald-500/10"
+                  : appointment?.cancelled
+                  ? "text-red-400 border-red-500/30 bg-red-500/10"
+                  : "text-blue-400 border-blue-500/30 bg-blue-500/10"
               }`}
             >
-              <CreditCard size={12} /> Cash
+              {appointment?.iscompleted
+                ? "Done"
+                : appointment?.cancelled
+                ? "Cancelled"
+                : "Upcoming"}
             </span>
+
           </div>
+
+          <p className="text-xs text-slate-400 mt-1">
+            Appointment details
+          </p>
+
         </div>
       </div>
 
-      {appointment?.cancelled ? (
-        <p className="text-red-600 font-medium">Cancelled</p>
-      ) : appointment?.iscompleted ? (
-        <p className="text-green-600 font-medium">Completed</p>
-      ) : internalLoading ? (
-        <Loading type={1} />
-      ) : (
-        <div className="flex flex-col sm:flex-row gap-2 justify-end w-full md:w-auto">
-          <button
-            onClick={() => {
-              cancelAppointment(appointment?._id, setLoading);
-            }}
-            className="flex items-center justify-center gap-1 px-3 py-1 text-xs sm:text-sm border border-red-500 text-red-600 rounded-lg 
-                  hover:bg-red-50 hover:scale-105 transition-transform duration-200 w-full sm:w-auto"
-          >
-            <XCircle size={16} /> Cancel
-          </button>
-          <button
-            onClick={() => {
-              completeAppointment(appointment?._id, setLoading);
-            }}
-            className="flex items-center justify-center gap-1 px-3 py-1 text-xs sm:text-sm border border-emerald-500 text-emerald-600 rounded-lg 
-                                   hover:bg-emerald-50 hover:scale-105 transition-transform duration-200 w-full sm:w-auto"
-          >
-            <CheckCircle size={16} /> Accept
-          </button>
+      {/* DETAILS */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm text-slate-300">
+
+        <div className="flex items-center gap-2">
+          <Calendar size={14} className="text-emerald-400" />
+          <span className="truncate">{slotDateFormat?.(appointment?.slotDate)}</span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Clock size={14} className="text-blue-400" />
+          <span>{appointment?.slotTime}</span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Wallet size={14} className="text-yellow-400" />
+          <span>Rs {appointment?.docId?.fee || 0}</span>
+        </div>
+
+      </div>
+
+      {/* PAYMENT */}
+      <div className="flex items-center gap-2 text-xs text-slate-300">
+
+        <CreditCard size={14} className="text-slate-400" />
+        <span>Cash Payment</span>
+
+      </div>
+
+      {/* ACTIONS */}
+      {!appointment?.cancelled && !appointment?.iscompleted && (
+        <div className="flex flex-col sm:flex-row gap-2 sm:justify-end">
+
+          {internalLoading ? (
+            <Loading type={1} />
+          ) : (
+            <>
+              <button
+                onClick={() =>
+                  cancelAppointment(appointment?._id, setLoading)
+                }
+                className="w-full sm:w-auto px-3 py-2 text-xs rounded-lg border border-red-500/30 text-red-400 bg-red-500/10 hover:bg-red-500/20 transition"
+              >
+                <XCircle size={14} className="inline mr-1" />
+                Cancel
+              </button>
+
+              <button
+                onClick={() =>
+                  completeAppointment(appointment?._id, setLoading)
+                }
+                className="w-full sm:w-auto px-3 py-2 text-xs rounded-lg border border-emerald-500/30 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 transition"
+              >
+                <CheckCircle size={14} className="inline mr-1" />
+                Complete
+              </button>
+            </>
+          )}
+
         </div>
       )}
+
     </div>
   );
 };

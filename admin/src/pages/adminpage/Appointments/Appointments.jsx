@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import AppointmentList from "./AppointmentList";
 import AppointmentMobile from "./AppointmentMobile";
 import Loading from "../../../components/Loading";
+
 const Appointments = () => {
   const { settab } = useContext(AppContextProvider);
   const nav = useNavigate();
@@ -12,9 +13,7 @@ const Appointments = () => {
     useContext(AdminContextProvider);
 
   useEffect(() => {
-    if (!adminToken) {
-      nav("/login");
-    }
+    if (!adminToken) nav("/login");
   }, [adminToken]);
 
   useEffect(() => {
@@ -25,58 +24,96 @@ const Appointments = () => {
   }, [adminToken]);
 
   return adminToken ? (
-    <div className="flex flex-col w-full h-full p-2 bg-white overflow-hidden">
-      {/* Desktop Table */}
-      <div className=" md:flex flex-col w-full overflow-auto">
-        <div className="flex w-full p-5 pb-3 border-b-2">
-          <h1 className="text-xl text-slate-800">All Appointments</h1>
-        </div>
-        <div className="mt-2 md:block hidden overflow-x-auto">
-          <table className="w-full table-auto border-separate border-spacing-y-2">
-            <thead>
-              <tr className="text-sm text-slate-700 text-center">
-                <th className="p-3">#</th>
-                <th className="p-3">Patient</th>
-                <th className="p-3">Age</th>
-                <th className="p-3">Date & Time</th>
-                <th className="p-3">Doctor</th>
-                <th className="p-3">Fees</th>
-                <th className="p-3">Actions</th>
+    <div className="min-h-screen w-full bg-[#050814] text-white px-3 sm:px-4 md:px-6 py-4">
+
+      {/* BACKGROUND */}
+      <div className="fixed w-[300px] md:w-[400px] h-[300px] md:h-[400px] bg-emerald-500/10 blur-[120px] top-[-120px] left-[-120px]" />
+      <div className="fixed w-[300px] md:w-[400px] h-[300px] md:h-[400px] bg-blue-500/10 blur-[120px] bottom-[-120px] right-[-120px]" />
+
+      {/* HEADER */}
+      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+
+        <h1 className="text-lg sm:text-xl md:text-2xl font-semibold">
+          Appointments
+        </h1>
+
+        <span className="text-xs sm:text-sm text-slate-400">
+          Total: {appointments?.length || 0}
+        </span>
+
+      </div>
+
+      {/* DESKTOP TABLE */}
+      <div className="relative z-10 hidden md:block">
+
+        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+
+          <table className="w-full text-sm">
+
+            <thead className="bg-white/5 text-slate-300">
+              <tr>
+                <th className="p-4 text-left">Patient</th>
+                <th className="p-4 text-left">Date & Time</th>
+                <th className="p-4 text-left">Doctor</th>
+                <th className="p-4 text-left">Fee</th>
+                <th className="p-4 text-left">Status</th>
               </tr>
             </thead>
-            <tbody>
+
+            <tbody className="divide-y divide-white/5">
+
               {isLoading ? (
                 <tr>
-                  <td colSpan={7}>
+                  <td colSpan={6} className="p-10 text-center">
                     <Loading />
                   </td>
                 </tr>
-              ) : (
-                appointments &&
+              ) : appointments?.length > 0 ? (
                 appointments.map((doc, idx) => (
-                  <AppointmentList doc={doc} key={idx} />
+                  <AppointmentList key={idx} doc={doc} />
                 ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="p-10 text-center text-slate-400">
+                    No appointments found
+                  </td>
+                </tr>
               )}
+
             </tbody>
+
           </table>
-          {appointments == "" && (
-            <p className="mt-10 text-center text-gray-500">
-              No appointments Booked Yet
-            </p>
-          )}
+
         </div>
       </div>
 
-      {/* Mobile Cards */}
-      <div className="md:hidden flex flex-col gap-4 mt-2">
-        {appointments &&
+      {/* MOBILE CARDS */}
+      <div className="relative z-10 md:hidden flex flex-col gap-3">
+
+        {isLoading ? (
+          <Loading />
+        ) : appointments?.length > 0 ? (
           appointments.map((doc, idx) => (
-            <AppointmentMobile doc={doc} key={idx} />
-          ))}
+            <div
+              key={idx}
+              className="bg-white/5 border border-white/10 rounded-xl p-4 backdrop-blur-xl"
+            >
+              <AppointmentMobile doc={doc} />
+            </div>
+          ))
+        ) : (
+          <div className="text-center text-slate-400 mt-10">
+            No appointments found
+          </div>
+        )}
+
       </div>
+
     </div>
   ) : (
-    <div className="w-full text-center items-center ">Login Required</div>
+    <div className="w-full h-screen flex items-center justify-center text-slate-400">
+      Login Required
+    </div>
   );
 };
 

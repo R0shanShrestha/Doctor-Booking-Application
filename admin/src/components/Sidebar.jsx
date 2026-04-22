@@ -3,53 +3,62 @@ import { LogOut } from "lucide-react";
 
 export const Sidebar = ({ links, tab, settab, state, logout, closeMobile }) => {
   return (
-    <div className="flex flex-col h-fit lg:min-h-screen  bg-white shadow-lg w-64">
-      {/* Logo */}
-      <div className="flex flex-col items-center py-6">
+    <div className="flex flex-col h-full w-64 bg-[#0b1220] text-white border-r border-white/10">
+
+      {/* LOGO */}
+      <div className="flex flex-col items-center py-6 border-b border-white/10">
+
         <Link
-          to={`${
-            state === "Admin" ? "/admin/dashboard/" : "/doctor/dashboard/"
-          }`}
-          className="text-2xl font-bold text-emerald-700"
+          to={state === "Admin" ? "/admin/dashboard/" : "/doctor/dashboard/"}
+          className="text-2xl font-bold text-emerald-400"
         >
           MediBook
         </Link>
-        <span className="mt-2 text-sm font-medium text-emerald-600 px-3 py-1 bg-emerald-100 rounded-full">
+
+        <span className="mt-2 text-xs px-3 py-1 rounded-full bg-white/10 text-slate-300 border border-white/10">
           {state}
         </span>
+
       </div>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 flex flex-col mt-6 overflow-y-auto px-1">
+      {/* NAVIGATION */}
+      <nav className="flex-1 flex flex-col mt-4 px-2 gap-1 overflow-y-auto">
+
         {links.map(({ key, label, icon, to }) => (
           <Link
             key={key}
             to={to}
             onClick={() => {
-              settab(key), closeMobile(false);
+              settab(key);
+              if (closeMobile) closeMobile(false);
             }}
-            className={`flex items-center gap-4 px-6 py-3 mx-2 my-1 rounded-lg text-sm font-medium transition-all duration-300 transform hover:scale-105 hover:shadow-md ${
-              tab === key
-                ? "bg-emerald-100 text-emerald-800 font-semibold shadow-inner"
-                : "text-gray-700 hover:bg-emerald-50 hover:text-emerald-700"
-            }`}
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200
+              ${
+                tab === key
+                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shadow-md"
+                  : "text-slate-300 hover:bg-white/5 hover:text-white"
+              }`}
           >
-            {icon}
+            <span className="text-lg">{icon}</span>
             <span>{label}</span>
           </Link>
         ))}
+
       </nav>
 
-      {/* Logout Button */}
-      <div className="px-6 py-4 pt-10 lg:pt-0 ">
+      {/* LOGOUT */}
+      <div className="p-4 border-t border-white/10">
+
         <button
           onClick={logout}
-          className="flex items-center gap-3 w-full py-3 text-sm font-semibold rounded-lg text-gray-700 hover:bg-red-100 hover:text-red-700 hover:shadow-md transition-all duration-300"
+          className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition"
         >
-          <LogOut />
-          <span>Logout</span>
+          <LogOut size={18} />
+          <span className="text-sm font-medium">Logout</span>
         </button>
+
       </div>
+
     </div>
   );
 };

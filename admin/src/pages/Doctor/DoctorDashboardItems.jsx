@@ -1,123 +1,115 @@
-import React, { useContext, useEffect, useState } from "react";
-import { Calendar, User, Clock, CheckCircle, XCircle } from "lucide-react";
+import React, { useContext, useEffect } from "react";
+import { Calendar, User, Clock, CheckCircle } from "lucide-react";
 import { DoctorContextProvider } from "../../context/DoctorContext";
-import { AppContextProvider } from "../../context/AppContext";
 import { useNavigate } from "react-router-dom";
 import { images } from "../../constant";
 import AppointmentCard from "./Appointment/AppointmentCard";
 import Loading from "../../components/Loading";
 
 const DoctorDashboardItems = () => {
-  const { doctorToken, dashboard, dashboardData,  isLoading} = useContext(
+  const { doctorToken, dashboard, dashboardData, isLoading } = useContext(
     DoctorContextProvider
   );
 
   const nav = useNavigate();
 
   useEffect(() => {
-    if (!doctorToken) {
-      nav("/login");
-    }
-  }, [doctorToken]);
-  useEffect(() => {
-    if (doctorToken) {
-      dashboardData();
-    }
+    if (!doctorToken) nav("/login");
   }, [doctorToken]);
 
- 
+  useEffect(() => {
+    if (doctorToken) dashboardData();
+  }, [doctorToken]);
+
+  const statCard = (icon, title, value, color) => (
+    <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl flex flex-col gap-2 hover:bg-white/10 transition">
+
+      <div className={`text-${color}-400`}>
+        {icon}
+      </div>
+
+      <h3 className="text-xs text-slate-400">{title}</h3>
+
+      {isLoading ? (
+        <Loading type={1} />
+      ) : (
+        <p className="text-xl font-semibold text-white">
+          {value || 0}
+        </p>
+      )}
+
+    </div>
+  );
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div
-          className={`p-4 rounded-xl shadow-md flex flex-col items-start justify-between transition-transform transform hover:-translate-y-1 bg-emerald-500 text-white`}
-        >
-          <div className="text-2xl">
-            <Calendar />{" "}
-          </div>
-          <h3 className="mt-2 text-xs font-semibold">Today's Appointments</h3>
-          {isLoading ? (
-            <div className="text-white grayscale brightness-200">
-              <Loading type={1} />
-            </div>
-          ) : (
-            <p className="text-xl font-bold mt-1">{dashboard.totalAppoint}</p>
-          )}
-        </div>
-        <div
-          className={`p-4 rounded-xl shadow-md flex flex-col items-start justify-between transition-transform transform hover:-translate-y-1 bg-gray-400 text-white`}
-        >
-          <div className="text-2xl"><CheckCircle /></div>
-          <h3 className="mt-2 text-xs font-semibold">Completed Appointments</h3>
-           {isLoading ? (
-            <div className="text-white grayscale brightness-200 ">
-              <Loading type={1} />
-            </div>
-          ) : (
-          <p className="text-xl font-bold mt-1">{dashboard.CompletedAppointments || 0}</p>
-          )}
-        </div>
-        <div
-          className={`p-4 rounded-xl shadow-md flex flex-col items-start justify-between transition-transform transform hover:-translate-y-1 bg-blue-500 text-white`}
-        >
-          <div className="text-2xl">
-            {" "}
-            <User />
-          </div>
-          <h3 className="mt-2 text-xs font-semibold">Total Patients</h3>
-          {isLoading ? (
-            <div className="text-white grayscale brightness-200">
-              <Loading type={1} />
-            </div>
-          ) : (
-            <p className="text-xl font-bold mt-1">{dashboard.totalPatients}</p>
-          )}
-        </div>
-        <div
-          className={`p-4 rounded-xl shadow-md flex flex-col items-start justify-between transition-transform transform hover:-translate-y-1 bg-yellow-500 text-white`}
-        >
-          <div className="text-2xl"><Clock /></div>
-          <h3 className="mt-2 text-xs font-semibold">Earnings</h3>
-          {isLoading ? (
-            <div className="text-white grayscale brightness-200">
-              <Loading type={1} />
-            </div>
-          ) : (
-            <p className="text-xl font-bold mt-1">{dashboard?.earnings || 0}</p>
-          )}
-        </div>
+    <div className="flex flex-col gap-6 w-full">
+
+      {/* STATS */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+
+        {statCard(
+          <Calendar />,
+          "Today's Appointments",
+          dashboard?.totalAppoint,
+          "emerald"
+        )}
+
+        {statCard(
+          <CheckCircle />,
+          "Completed",
+          dashboard?.CompletedAppointments,
+          "blue"
+        )}
+
+        {statCard(
+          <User />,
+          "Total Patients",
+          dashboard?.totalPatients,
+          "purple"
+        )}
+
+        {statCard(
+          <Clock />,
+          "Earnings",
+          dashboard?.earnings,
+          "yellow"
+        )}
+
       </div>
 
-      {/* Latest Appointments */}
-      <div className="bg-white p-4 rounded-xl shadow-md h-full">
-        <h2 className="text-emerald-700 font-bold text-lg mb-3">
+      {/* LATEST APPOINTMENTS */}
+      <div className="bg-white/5 border border-white/10 backdrop-blur-xl rounded-2xl p-4 flex flex-col w-full">
+
+        <h2 className="text-emerald-400 font-semibold text-lg mb-4">
           Latest Appointments
         </h2>
-        <div className="flex flex-col gap-3  overflow-y-auto">
+
+        <div className="flex flex-col gap-3 max-h-[420px] overflow-y-auto pr-1">
+
           {isLoading ? (
-            <div className="w-full  items-center justify-center flex">
+            <div className="flex justify-center py-10">
               <img
                 src={images.loading}
-                alt="Loading ..."
-                className="max-w-[400px] object-cover "
+                className="max-w-[180px] opacity-80"
               />
             </div>
-          ) : (
-            dashboard?.latestAppoint &&
-            dashboard?.latestAppoint?.map((appointment, idx) => (
-              <AppointmentCard key={idx} appointment={appointment} />
+          ) : dashboard?.latestAppoint?.length > 0 ? (
+            dashboard.latestAppoint.map((appointment, idx) => (
+              <AppointmentCard
+                key={idx}
+                appointment={appointment}
+              />
             ))
+          ) : (
+            <div className="text-center text-slate-400 py-6 text-sm">
+              No Appointments yet
+            </div>
           )}
 
-          {dashboard?.latestAppoint == "" && (
-            <h1 className="w-full text-center pt-2 text-slate-600 ">
-              No Appointments yet
-            </h1>
-          )}
         </div>
+
       </div>
+
     </div>
   );
 };

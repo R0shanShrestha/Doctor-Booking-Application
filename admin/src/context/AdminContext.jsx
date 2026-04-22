@@ -172,35 +172,36 @@ const AdminContext = ({ children }) => {
     }
   };
   const delDoctorAcc = async (docId, setinsideLoading) => {
-    const alertPrompt = confirm("You really to Want to delete ?");
-    if (alertPrompt) {
-      try {
-        setinsideLoading(true);
-        const { data } = await axios.post(
-          backendUrl + "/api/admin/del-doctor",
-          { docId },
-          {
-            headers: {
-              token: adminToken,
-            },
-          }
-        );
+  const alertPrompt = confirm("Do you really want to delete this doctor?");
 
-        if (data.success) {
-          getAllDoctors();
-          adminDashboardDetails();
-          toast.success(data.message);
-          setinsideLoading(false);
-        } else {
-          toast.error(data.message);
-          setinsideLoading(false);
-        }
-      } catch (error) {
-        setinsideLoading(false);
-        toast.error(error.message);
+  if (!alertPrompt) return;
+
+  try {
+    setinsideLoading(true);
+
+    const { data } = await axios.post(
+      backendUrl + "/api/admin/del-doctor",
+      { docId },
+      {
+        headers: {
+          token: adminToken,
+        },
       }
+    );
+
+    if (data.success) {
+      setDoctors((prev) => prev.filter((doc) => doc._id !== docId));
+      adminDashboardDetails();
+      toast.success(data.message);
+    } else {
+      toast.error(data.message);
     }
-  };
+  } catch (error) {
+    toast.error(error.message || "Something went wrong");
+  } finally {
+    setinsideLoading(false);
+  }
+};
 
   return (
     <AdminContextProvider.Provider
